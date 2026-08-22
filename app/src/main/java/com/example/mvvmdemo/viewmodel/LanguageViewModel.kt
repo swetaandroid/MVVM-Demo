@@ -3,6 +3,7 @@ package com.example.mvvmdemo.viewmodel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.mvvmdemo.model.Language
 import com.example.mvvmdemo.repository.LanguageRepository
@@ -16,22 +17,20 @@ sealed class UiState<out T> {
 
 class LanguageViewModel(private val repository: LanguageRepository) : ViewModel() {
 
-    private val _languageState = MutableLiveData<UiState<List<Language>>>()
-    val languageState: LiveData<UiState<List<Language>>> = _languageState
+    // Offline-first: Observe data from local database
+    val languages: LiveData<List<Language>> = repository.allLanguages.asLiveData()
 
-    fun fetchLanguages() {
-        _languageState.value = UiState.Loading
+    private val _refreshState = MutableLiveData<UiState<Unit>>()
+    val refreshState: LiveData<UiState<Unit>> = _refreshState
+
+    fun refreshLanguages() {
+        _refreshState.value = UiState.Loading
         viewModelScope.launch {
-            try {
-                val response = repository.getLanguages()
-                if (response.isSuccessful) {
-                    val languages = response.body()?.payload ?: emptyList()
-                    _languageState.postValue(UiState.Success(languages))
-                } else {
-                    _languageState.postValue(UiState.Error("Error: ${response.message()}"))
-                }
-            } catch (e: Exception) {
-                _languageState.postValue(UiState.Error("Exception: ${e.localizedMessage}"))
+            val result = repository.refreshLanguages()
+            if (result.isSuccess) {
+                _refreshState.postValue(UiState.Success(Unit))
+            } else {
+                _refreshState.postValue(UiState.Error(result.exceptionOrNull()?.message ?: "Unknown error"))
             }
         }
     }
