@@ -1,0 +1,71 @@
+package com.example.mvvmdemo
+
+import android.os.Bundle
+import android.view.View
+import android.widget.ProgressBar
+import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.example.mvvmdemo.network.RetrofitClient
+import com.example.mvvmdemo.repository.LanguageRepository
+import com.example.mvvmdemo.ui.LanguageAdapter
+import com.example.mvvmdemo.viewmodel.LanguageViewModel
+import com.example.mvvmdemo.viewmodel.LanguageViewModelFactory
+import com.example.mvvmdemo.viewmodel.UiState
+
+class MainActivity : AppCompatActivity() {
+
+    private val viewModel: LanguageViewModel by viewModels {
+        LanguageViewModelFactory(LanguageRepository(RetrofitClient.apiService))
+    }
+
+    private lateinit var adapter: LanguageAdapter
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContentView(R.layout.activity_main)
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
+
+        setupRecyclerView()
+        observeViewModel()
+
+        viewModel.fetchLanguages()
+    }
+
+    private fun setupRecyclerView() {
+        adapter = LanguageAdapter(emptyList())
+        findViewById<RecyclerView>(R.id.rvLanguages).apply {
+            layoutManager = LinearLayoutManager(this@MainActivity)
+            adapter = this@MainActivity.adapter
+        }
+    }
+
+    private fun observeViewModel() {
+        val progressBar = findViewById<ProgressBar>(R.id.progressBar)
+        viewModel.languageState.observe(this) { state ->
+            when (state) {
+                is UiState.Loading -> {
+                    progressBar.visibility = View.VISIBLE
+                }
+                is UiState.Success -> {
+                    progressBar.visibility = View.GONE
+                    adapter.updateData(state.data)
+                }
+                is UiState.Error -> {
+                    progressBar.visibility = View.GONE
+                    Toast.makeText(this, state.message, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+}
