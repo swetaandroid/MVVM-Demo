@@ -1,112 +1,94 @@
 package com.example.mvvmdemo.network
 
 import android.content.Context
-import android.content.SharedPreferences
-import androidx.core.content.edit
-import com.example.mvvmdemo.MVVMDemoApp
-import org.json.JSONArray
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.*
+import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+
+private const val DATASTORE_NAME = "MVVM_DEMO_PREF"
+val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = DATASTORE_NAME)
 
 object Pref {
 
-    private var sharedPreferences: SharedPreferences? = null
+    private lateinit var dataStore: DataStore<Preferences>
 
-    const val PREF_FILE: String = "MVVM_DEMO_PREF"
-    private fun openPreference() {
-
-        sharedPreferences =
-            MVVMDemoApp.instance.getSharedPreferences(PREF_FILE, Context.MODE_PRIVATE)
-
+    fun init(context: Context) {
+        dataStore = context.applicationContext.dataStore
     }
 
-    /*Fore String Value Store*/
-    fun getStringValue(key: String, defaultValue: String): String {
-        openPreference()
-        val result = sharedPreferences!!.getString(key, defaultValue).toString()
-        sharedPreferences = null
-        return result
+    /**
+     * Store String Value
+     */
+    fun setStringValue(key: String, value: String) = runBlocking {
+        dataStore.edit { it[stringPreferencesKey(key)] = value }
     }
 
-    /*fun setStringValue(key: String, value: String) {
-        openPreference()
-        val prefsPrivateEditor: SharedPreferences.Editor? = sharedPreferences!!.edit()
-        prefsPrivateEditor!!.putString(key, value)
-        prefsPrivateEditor.apply()
-        sharedPreferences = null
-    }*/
-
-    fun setStringValue(key: String, value: String) {
-        openPreference()
-        sharedPreferences!!.edit {
-            this.putString(key, value)
-        }
-        sharedPreferences = null
+    /**
+     * Retrieve String Value
+     */
+    fun getStringValue(key: String, defaultValue: String): String = runBlocking {
+        dataStore.data.first()[stringPreferencesKey(key)] ?: defaultValue
     }
 
-
-    /*For Integer Value*/
-    fun setIntValue(key: String, value: Int) {
-        openPreference()
-        val prefsPrivateEditor: SharedPreferences.Editor? = sharedPreferences!!.edit()
-        prefsPrivateEditor!!.putInt(key, value)
-        prefsPrivateEditor.apply()
-        sharedPreferences = null
+    /**
+     * Store Integer Value
+     */
+    fun setIntValue(key: String, value: Int) = runBlocking {
+        dataStore.edit { it[intPreferencesKey(key)] = value }
     }
 
-    fun getIntValue(key: String, defaultValue: Int): Int {
-        openPreference()
-        val result = sharedPreferences!!.getInt(key, defaultValue)
-        sharedPreferences = null
-        return result
+    /**
+     * Retrieve Integer Value
+     */
+    fun getIntValue(key: String, defaultValue: Int): Int = runBlocking {
+        dataStore.data.first()[intPreferencesKey(key)] ?: defaultValue
     }
 
-    /*For Float Value*/
-    fun setFloatValue(key: String, value: Float) {
-        openPreference()
-        val prefsPrivateEditor: SharedPreferences.Editor? = sharedPreferences!!.edit()
-        prefsPrivateEditor!!.putFloat(key, value)
-        prefsPrivateEditor.apply()
-        sharedPreferences = null
+    /**
+     * Store Float Value
+     */
+    fun setFloatValue(key: String, value: Float) = runBlocking {
+        dataStore.edit { it[floatPreferencesKey(key)] = value }
     }
 
-    fun getFloatValue(key: String, defaultValue: Float): Float {
-        openPreference()
-        val result = sharedPreferences!!.getFloat(key, defaultValue)
-        sharedPreferences = null
-        return result
+    /**
+     * Retrieve Float Value
+     */
+    fun getFloatValue(key: String, defaultValue: Float): Float = runBlocking {
+        dataStore.data.first()[floatPreferencesKey(key)] ?: defaultValue
     }
 
-
-    /*For boolean Value Store*/
-    fun getBooleanValue(key: String, defaultValue: Boolean): Boolean {
-        openPreference()
-        val result = sharedPreferences!!.getBoolean(key, defaultValue)
-        sharedPreferences = null
-        return result
+    /**
+     * Store Boolean Value
+     */
+    fun setBooleanValue(key: String, value: Boolean) = runBlocking {
+        dataStore.edit { it[booleanPreferencesKey(key)] = value }
     }
 
-    fun setBooleanValue(key: String, value: Boolean) {
-        openPreference()
-        val prefsPrivateEditor: SharedPreferences.Editor? = sharedPreferences!!.edit()
-        prefsPrivateEditor!!.putBoolean(key, value)
-        prefsPrivateEditor.apply()
+    /**
+     * Retrieve Boolean Value
+     */
+    fun getBooleanValue(key: String, defaultValue: Boolean): Boolean = runBlocking {
+        dataStore.data.first()[booleanPreferencesKey(key)] ?: defaultValue
     }
 
-    /*For Remove variable from pref*/
-    private fun remove(key: String) {
-        openPreference()
-        val prefsPrivateEditor = sharedPreferences!!.edit()
-        prefsPrivateEditor.remove(key)
-        prefsPrivateEditor.apply()
-        sharedPreferences = null
+    /**
+     * Remove specific key
+     */
+    fun remove(key: String) = runBlocking {
+        dataStore.edit { it.remove(stringPreferencesKey(key)) }
     }
 
-    /*For Remove variable from pref*/
-    fun clearAllPref() {
-        remove(PREF_LANGUAGE_CODE)
-        remove(PREF_CUSTOMER_NAME)
+    /**
+     * Clear all preferences
+     */
+    fun clearAllPref() = runBlocking {
+        dataStore.edit { it.clear() }
     }
 
+    // Preference Keys
     const val PREF_LANGUAGE_CODE: String = "PREF_LANGUAGE_CODE"
     const val PREF_CUSTOMER_NAME: String = "PREF_CUSTOMER_NAME"
-
 }
