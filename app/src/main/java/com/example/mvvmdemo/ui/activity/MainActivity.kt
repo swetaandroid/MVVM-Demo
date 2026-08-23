@@ -1,4 +1,4 @@
-package com.example.mvvmdemo
+package com.example.mvvmdemo.ui.activity
 
 import android.os.Bundle
 import android.view.View
@@ -11,17 +11,18 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.mvvmdemo.R
 import com.example.mvvmdemo.network.RetrofitClient
-import com.example.mvvmdemo.repository.LanguageRepository
-import com.example.mvvmdemo.ui.LanguageAdapter
-import com.example.mvvmdemo.viewmodel.LanguageViewModel
-import com.example.mvvmdemo.viewmodel.LanguageViewModelFactory
+import com.example.mvvmdemo.repository.UserRepository
+import com.example.mvvmdemo.ui.adapter.LanguageAdapter
 import com.example.mvvmdemo.viewmodel.UiState
+import com.example.mvvmdemo.viewmodel.UserViewModel
+import com.example.mvvmdemo.viewmodel.UserViewModelFactory
 
 class MainActivity : AppCompatActivity() {
 
-    private val viewModel: LanguageViewModel by viewModels {
-        LanguageViewModelFactory(LanguageRepository(RetrofitClient.apiService))
+    private val viewModel: UserViewModel by viewModels {
+        UserViewModelFactory(UserRepository(RetrofitClient.apiService))
     }
 
     private lateinit var adapter: LanguageAdapter
@@ -57,10 +58,12 @@ class MainActivity : AppCompatActivity() {
                 is UiState.Loading -> {
                     progressBar.visibility = View.VISIBLE
                 }
+
                 is UiState.Success -> {
                     progressBar.visibility = View.GONE
                     adapter.updateData(state.data)
                 }
+
                 is UiState.Error -> {
                     progressBar.visibility = View.GONE
                     Toast.makeText(this, state.message, Toast.LENGTH_LONG).show()

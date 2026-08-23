@@ -17,6 +17,7 @@ object RetrofitClient {
         .addInterceptor { chain ->
             val request = chain.request().newBuilder()
                 // .addHeader("Authorization", "Bearer YOUR_API_KEY") // Add API key here if needed
+                .addHeader("code", "EN")
                 .build()
             chain.proceed(request)
         }
