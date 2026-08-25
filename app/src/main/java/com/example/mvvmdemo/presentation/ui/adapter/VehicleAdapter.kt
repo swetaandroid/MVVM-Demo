@@ -1,4 +1,4 @@
-package com.example.mvvmdemo.ui.adapter
+package com.example.mvvmdemo.presentation.ui.adapter
 
 import android.annotation.SuppressLint
 import android.view.LayoutInflater
@@ -7,11 +7,11 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.mvvmdemo.R
 import com.example.mvvmdemo.databinding.ItemVehicleBinding
-import com.example.mvvmdemo.model.Vehicle
+import com.example.mvvmdemo.domain.model.Vehicle
 
 class VehicleAdapter(private var vehicles: List<Vehicle>) : RecyclerView.Adapter<VehicleAdapter.ViewHolder>() {
 
-    class ViewHolder(val binding: ItemVehicleBinding) : RecyclerView.ViewHolder(binding.root) {}
+    class ViewHolder(val binding: ItemVehicleBinding) : RecyclerView.ViewHolder(binding.root)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = ItemVehicleBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -30,8 +30,6 @@ class VehicleAdapter(private var vehicles: List<Vehicle>) : RecyclerView.Adapter
                 .placeholder(R.mipmap.ic_launcher)
                 .into(ivVehicle)
         }
-
-
     }
 
     override fun getItemCount() = vehicles.size

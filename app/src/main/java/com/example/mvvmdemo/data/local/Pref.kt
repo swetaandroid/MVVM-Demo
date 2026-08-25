@@ -1,10 +1,9 @@
-package com.example.mvvmdemo.network
+package com.example.mvvmdemo.data.local
 
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.example.mvvmdemo.MVVMDemoApp
-import org.json.JSONArray
 
 object Pref {
 
@@ -12,27 +11,16 @@ object Pref {
 
     const val PREF_FILE: String = "MVVM_DEMO_PREF"
     private fun openPreference() {
-
         sharedPreferences =
             MVVMDemoApp.instance.getSharedPreferences(PREF_FILE, Context.MODE_PRIVATE)
-
     }
 
-    /*Fore String Value Store*/
     fun getStringValue(key: String, defaultValue: String): String {
         openPreference()
         val result = sharedPreferences!!.getString(key, defaultValue).toString()
         sharedPreferences = null
         return result
     }
-
-    /*fun setStringValue(key: String, value: String) {
-        openPreference()
-        val prefsPrivateEditor: SharedPreferences.Editor? = sharedPreferences!!.edit()
-        prefsPrivateEditor!!.putString(key, value)
-        prefsPrivateEditor.apply()
-        sharedPreferences = null
-    }*/
 
     fun setStringValue(key: String, value: String) {
         openPreference()
@@ -42,13 +30,11 @@ object Pref {
         sharedPreferences = null
     }
 
-
-    /*For Integer Value*/
     fun setIntValue(key: String, value: Int) {
         openPreference()
-        val prefsPrivateEditor: SharedPreferences.Editor? = sharedPreferences!!.edit()
-        prefsPrivateEditor!!.putInt(key, value)
-        prefsPrivateEditor.apply()
+        sharedPreferences!!.edit {
+            this.putInt(key, value)
+        }
         sharedPreferences = null
     }
 
@@ -59,12 +45,11 @@ object Pref {
         return result
     }
 
-    /*For Float Value*/
     fun setFloatValue(key: String, value: Float) {
         openPreference()
-        val prefsPrivateEditor: SharedPreferences.Editor? = sharedPreferences!!.edit()
-        prefsPrivateEditor!!.putFloat(key, value)
-        prefsPrivateEditor.apply()
+        sharedPreferences!!.edit {
+            this.putFloat(key, value)
+        }
         sharedPreferences = null
     }
 
@@ -75,8 +60,6 @@ object Pref {
         return result
     }
 
-
-    /*For boolean Value Store*/
     fun getBooleanValue(key: String, defaultValue: Boolean): Boolean {
         openPreference()
         val result = sharedPreferences!!.getBoolean(key, defaultValue)
@@ -86,21 +69,20 @@ object Pref {
 
     fun setBooleanValue(key: String, value: Boolean) {
         openPreference()
-        val prefsPrivateEditor: SharedPreferences.Editor? = sharedPreferences!!.edit()
-        prefsPrivateEditor!!.putBoolean(key, value)
-        prefsPrivateEditor.apply()
-    }
-
-    /*For Remove variable from pref*/
-    private fun remove(key: String) {
-        openPreference()
-        val prefsPrivateEditor = sharedPreferences!!.edit()
-        prefsPrivateEditor.remove(key)
-        prefsPrivateEditor.apply()
+        sharedPreferences!!.edit {
+            this.putBoolean(key, value)
+        }
         sharedPreferences = null
     }
 
-    /*For Remove variable from pref*/
+    private fun remove(key: String) {
+        openPreference()
+        sharedPreferences!!.edit {
+            this.remove(key)
+        }
+        sharedPreferences = null
+    }
+
     fun clearAllPref() {
         remove(PREF_LANGUAGE_CODE)
         remove(PREF_CUSTOMER_NAME)
@@ -108,5 +90,4 @@ object Pref {
 
     const val PREF_LANGUAGE_CODE: String = "PREF_LANGUAGE_CODE"
     const val PREF_CUSTOMER_NAME: String = "PREF_CUSTOMER_NAME"
-
 }

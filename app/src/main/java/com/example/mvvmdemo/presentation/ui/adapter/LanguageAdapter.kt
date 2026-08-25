@@ -1,18 +1,18 @@
-package com.example.mvvmdemo.ui.adapter
+package com.example.mvvmdemo.presentation.ui.adapter
 
 import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.mvvmdemo.databinding.ItemLanguageBinding
-import com.example.mvvmdemo.model.Language
+import com.example.mvvmdemo.domain.model.Language
 
 class LanguageAdapter(
     private var languages: List<Language>,
     private val onItemClick: (Language) -> Unit
 ) : RecyclerView.Adapter<LanguageAdapter.ViewHolder>() {
 
-    class ViewHolder(val binding: ItemLanguageBinding) : RecyclerView.ViewHolder(binding.root) {}
+    class ViewHolder(val binding: ItemLanguageBinding) : RecyclerView.ViewHolder(binding.root)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = ItemLanguageBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -28,7 +28,6 @@ class LanguageAdapter(
 
             llMain.setOnClickListener { onItemClick(language) }
         }
-
     }
 
     override fun getItemCount() = languages.size

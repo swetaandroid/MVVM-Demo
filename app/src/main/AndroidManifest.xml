@@ -15,7 +15,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MVVMDemo">
         <activity
-            android:name=".ui.activity.LanguageListActivity"
+            android:name=".presentation.ui.activity.LanguageListActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -25,13 +25,9 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".ui.activity.VehicleListActivity"
+            android:name=".presentation.ui.activity.VehicleListActivity"
             android:exported="false"
             android:label="Vehicle List" />
-        <activity
-            android:name=".ui.activity.LoginActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
